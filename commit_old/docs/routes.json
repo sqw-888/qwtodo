@@ -1,0 +1,182 @@
+[
+  {
+    "method": "POST",
+    "path": "/login",
+    "controller": "CommonController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/register",
+    "controller": "CommonController.java"
+  },
+  {
+    "method": "GET",
+    "path": "/member/group-orders/{id}/bill",
+    "controller": "GroupBillController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/bill",
+    "controller": "GroupBillController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/bill/recognize",
+    "controller": "GroupBillController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/bill/confirm",
+    "controller": "GroupBillController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/bill/dispute",
+    "controller": "GroupBillController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/bill/transfer",
+    "controller": "GroupBillController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/bill/receipt",
+    "controller": "GroupBillController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/bill/receipt-reject",
+    "controller": "GroupBillController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/bill/complete",
+    "controller": "GroupBillController.java"
+  },
+  {
+    "method": "GET",
+    "path": "/member/group-orders/{id}/collection",
+    "controller": "GroupCollectionController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/collection",
+    "controller": "GroupCollectionController.java"
+  },
+  {
+    "method": "DELETE",
+    "path": "/member/group-orders/{id}/collection",
+    "controller": "GroupCollectionController.java"
+  },
+  {
+    "method": "GET",
+    "path": "/member/group-orders",
+    "controller": "GroupOrderController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders",
+    "controller": "GroupOrderController.java"
+  },
+  {
+    "method": "GET",
+    "path": "/member/group-orders/{id}",
+    "controller": "GroupOrderController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/join",
+    "controller": "GroupOrderController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/ready",
+    "controller": "GroupOrderController.java"
+  },
+  {
+    "method": "PUT",
+    "path": "/member/group-orders/{id}/checkout",
+    "controller": "GroupOrderController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/ordered",
+    "controller": "GroupOrderController.java"
+  },
+  {
+    "method": "GET",
+    "path": "/member/group-orders/{id}/reports",
+    "controller": "GroupReportController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/reports",
+    "controller": "GroupReportController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/reports/{reportId}/statement",
+    "controller": "GroupReportController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/reports/{reportId}/withdraw",
+    "controller": "GroupReportController.java"
+  },
+  {
+    "method": "GET",
+    "path": "/platform/group-reports",
+    "controller": "GroupReportController.java"
+  },
+  {
+    "method": "GET",
+    "path": "/platform/group-reports/{id}",
+    "controller": "GroupReportController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/platform/group-reports/{id}/review",
+    "controller": "GroupReportController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/items",
+    "controller": "GroupSelectionController.java"
+  },
+  {
+    "method": "PUT",
+    "path": "/member/group-orders/{id}/items/{itemId}",
+    "controller": "GroupSelectionController.java"
+  },
+  {
+    "method": "DELETE",
+    "path": "/member/group-orders/{id}/items/{itemId}",
+    "controller": "GroupSelectionController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/member/group-orders/{id}/items/recognize",
+    "controller": "GroupSelectionController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/wx/login",
+    "controller": "LoginController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/wx/login/wxMin/simple",
+    "controller": "LoginController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/wx/login/wxMin",
+    "controller": "LoginController.java"
+  },
+  {
+    "method": "POST",
+    "path": "/wx/register",
+    "controller": "LoginController.java"
+  }
+]

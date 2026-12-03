@@ -1,0 +1,43 @@
+server:
+  ip: localhost
+  port: 1000
+spring:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/group-order.sql
+  main:
+    allow-circular-references: true #允许循环引用
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://127.0.0.1:3306/campus_pindan?useUnicode=true&useSSL=false&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 1000MB
+  jackson:
+    date-format: "yyyy-MM-dd HH:mm:ss"
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: Asia/Shanghai
+
+  mvc:
+    throw-exception-if-no-handler-found: true  # 找不到接口就抛出异常
+  web:
+    resources:
+      add-mappings: false  # 关闭静态资源映射，让404正常生效
+
+mybatis:
+  mapper-locations: classpath:mapper/*Mapper.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+
+logging:
+  level:
+    root: info
+    com.project.platform: debug
+
+resetPassword: 123456

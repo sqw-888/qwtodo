@@ -1,0 +1,17 @@
+**/node_modules/
+**/dist/
+**/target/
+**/.runtime/
+.runtime/
+.tools/
+**/.env
+**/.env.local
+**/.env.*.local
+配置/local.ps1
+配置/mysql.env
+**/*.log
+**/*.key
+**/*.pem
+**/__pycache__/
+.idea/
+.vscode/

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园拼单搭子 · 落地版 Web App v3 · 需求自述与实付分账</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f5f7;color:#1f2430;font-size:13px;line-height:1.6}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font:inherit;outline:none}
+.top{height:58px;background:#fff;border-bottom:1px solid #e8eaef;display:flex;align-items:center;padding:0 22px;gap:14px;position:sticky;top:0;z-index:20}
+.logo{font-size:15px;font-weight:600;color:#4f46e5;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.logo i{width:22px;height:22px;background:#4f46e5;border-radius:6px;display:block;position:relative}
+.logo i:after{content:"";position:absolute;width:8px;height:8px;border:2px solid #fff;border-radius:50%;top:5px;left:5px}
+.badge{font-size:11px;padding:2px 7px;border-radius:4px;background:#eef2ff;color:#4f46e5;font-weight:500;white-space:nowrap}
+.spacer{flex:1}
+.idbox{display:flex;align-items:center;gap:7px;font-size:12px;color:#6b7280}
+.avatar{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;flex:none}
+.sel{border:1px solid #dfe3ea;border-radius:7px;padding:5px 9px;background:#fff;font-size:12px;color:#333;max-width:170px}
+.btn{border-radius:7px;padding:7px 13px;font-size:12px;font-weight:500;transition:.15s;white-space:nowrap}
+.btn.p{background:#4f46e5;color:#fff}
+.btn.p:hover{background:#4338ca}
+.btn.g{background:#f3f4f8;color:#555}
+.btn.g:hover{background:#e8eaf0}
+.btn.s{background:#eef2ff;color:#4f46e5}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:4px 9px;font-size:11px}
+.layout{display:grid;grid-template-columns:186px 1fr 292px;gap:14px;padding:16px 22px;max-width:1520px;margin:0 auto;align-items:start}
+.card{background:#fff;border:1px solid #e8eaef;border-radius:12px;padding:15px}
+.nav{position:sticky;top:74px}
+.nav-t{font-size:11px;color:#9aa0ab;letter-spacing:.5px;margin-bottom:9px;padding:0 6px}
+.nav-i{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;color:#5f6673;cursor:pointer;font-size:13px;margin-bottom:3px}
+.nav-i:hover{background:#f6f7fa}
+.nav-i.on{background:#eef2ff;color:#4f46e5;font-weight:500}
+.nav-i em{font-style:normal;width:19px;height:19px;border-radius:5px;background:#f0f1f5;display:grid;place-items:center;font-size:11px;flex:none}
+.nav-i.on em{background:#dfe5ff}
+.nav-n{margin-left:auto;background:#e24b4a;color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;padding:0 4px}
+.h1{font-size:17px;font-weight:600;margin-bottom:4px}
+.sub{font-size:12px;color:#8b919c;margin-bottom:14px}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld label{font-size:12px;color:#6b7280}
+.fld label b{color:#4f46e5;font-weight:500}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid #dfe3ea;border-radius:8px;padding:9px 10px;font-size:13px;color:#222;background:#fff}
+.fld input:focus,.fld textarea:focus{border-color:#818cf8;box-shadow:0 0 0 3px #eef2ff}
+.hint{font-size:11px;color:#a0a6b0}
+.stepbar{display:flex;gap:3px;margin-bottom:15px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:4px;font-size:10px;color:#a0a6b0}
+.step b{width:17px;height:17px;border-radius:50%;background:#eef0f4;display:grid;place-items:center;font-size:9px;font-weight:500;flex:none}
+.step.on{color:#4f46e5}
+.step.on b{background:#4f46e5;color:#fff}
+.step.done{color:#0f8a63}
+.step.done b{background:#0f8a63;color:#fff}
+.step i{font-style:normal;color:#d8dbe1}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:7px}
+.seg div{border:1px solid #e2e5ec;border-radius:9px;padding:10px 11px;cursor:pointer;background:#fff;transition:.15s}
+.seg div:hover{border-color:#a5b4fc}
+.seg div.on{border:2px solid #4f46e5;background:#fafbff}
+.seg .t{font-size:13px;font-weight:500}
+.seg div.on .t{color:#4f46e5}
+.seg .d{font-size:11px;color:#9aa0ab;margin-top:3px;line-height:1.5}
+.parsed{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;min-height:24px}
+.tag{font-size:11px;padding:2px 7px;border-radius:4px;background:#f0f2f7;color:#5f6673}
+.tag.g{background:#e8f7f0;color:#0f8a63}
+.tag.o{background:#fff4e8;color:#b35c00}
+.tag.b{background:#eef2ff;color:#4f46e5}
+.match{display:flex;gap:12px;padding:13px;border:1px solid #e8eaef;border-radius:10px;margin-bottom:10px;align-items:flex-start}
+.match.top{border-color:#c7d2fe;background:#fafbff}
+.match .av{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:20px;flex:none}
+.match .info{flex:1;min-width:0}
+.match .nm{font-weight:600;font-size:13px;display:flex;align-items:center;gap:7px}
+.match .sc{font-size:12px;color:#4f46e5;font-weight:600}
+.match .meta{font-size:11px;color:#8b919c;margin-top:2px}
+.why{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.warnbox{background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:11px 13px;font-size:12px;color:#9a3412;margin-top:11px;line-height:1.7}
+.okbox{background:#f0fdf6;border:1px solid #bbf7d0;border-radius:9px;padding:11px 13px;font-size:12px;color:#166534;margin-top:11px;line-height:1.7}
+.infobox{background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:11px 13px;font-size:12px;color:#1e40af;margin-top:11px;line-height:1.7}
+.chat{background:#f6f7fa;border-radius:10px;padding:13px;margin-top:11px;font-size:13px;line-height:1.75;color:#374151;position:relative}
+.chat .lb{font-size:11px;color:#8b919c;margin-bottom:5px}
+.chat .copy{position:absolute;top:9px;right:9px}
+.roleline{display:flex;align-items:center;gap:8px;margin:14px 0 10px;padding:8px 11px;background:#fafbff;border:1px solid #e8eaef;border-radius:8px;font-size:12px}
+.roleline .dot{width:8px;height:8px;border-radius:50%;background:#4f46e5;flex:none}
+.roleline b{color:#4f46e5}
+.paycard{border:1px solid #c7d2fe;border-radius:10px;padding:13px;background:#fafbff;margin-top:11px}
+.paycard .hd{font-size:13px;font-weight:600;margin-bottom:8px}
+.transfercard{border:1px solid #fed7aa;border-radius:10px;padding:13px;background:#fffdf8;margin-top:11px}
+.transfercard .hd{font-size:13px;font-weight:600;margin-bottom:8px}
+.bill{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.bill td{padding:7px 4px;border-bottom:1px dashed #eceef2}
+.bill td:last-child{text-align:right;color:#555}
+.bill tr:last-child td{border:none}
+.bill .tot td{border-top:1px solid #e8eaef;font-weight:600;padding-top:10px}
+.qr{width:118px;height:118px;object-fit:contain;background:#fff;border:1px solid #e8eaef;border-radius:8px}
+.qrwrap{display:flex;gap:12px;align-items:center;margin-top:10px}
+.qrnote{font-size:11px;color:#9a3412;line-height:1.6}
+.tl{padding-left:16px;border-left:2px solid #e8eaef;margin:12px 0 12px 6px}
+.tl-i{position:relative;padding:0 0 14px 14px;font-size:12px;color:#6b7280}
+.tl-i:before{content:"";position:absolute;left:-21px;top:4px;width:9px;height:9px;border-radius:50%;background:#e8eaef;border:2px solid #fff}
+.tl-i.on{color:#1f2430;font-weight:500}
+.tl-i.on:before{background:#4f46e5}
+.tl-i time{display:block;font-size:11px;color:#a0a6b0}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+.row.mt{margin-top:13px}
+.divider{height:1px;background:#eef0f4;margin:14px 0}
+.empty{text-align:center;padding:38px 10px;color:#a0a6b0;font-size:12px}
+.eicon{font-size:26px;margin-bottom:7px;opacity:.5}
+.req{border:1px solid #e8eaef;border-radius:10px;padding:12px;margin-bottom:10px}
+.req .top-r{display:flex;justify-content:space-between;align-items:center;gap:9px}
+.req .who{font-size:11px;color:#8b919c;margin-top:3px}
+.req .desc{font-size:13px;margin-top:9px}
+.req .tags{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.status{font-size:11px;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.status.s1{background:#eef2ff;color:#4f46e5}
+.status.s2{background:#fff7ed;color:#b35c00}
+.status.s3{background:#f0fdf6;color:#0f8a63}
+.status.s4{background:#f3f4f8;color:#6b7280}
+.side{position:sticky;top:74px}
+.agent{border:1px solid #e8eaef;border-radius:10px;padding:11px 12px;margin-bottom:9px}
+.agent .h{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500}
+.agent .dot{width:7px;height:7px;border-radius:50%;background:#a0a6b0;flex:none}
+.agent .dot.run{background:#4f46e5;box-shadow:0 0 0 3px #eef2ff}
+.agent .dot.ok{background:#0f8a63}
+.agent .d{font-size:11px;color:#8b919c;margin:5px 0 0 14px}
+.feed{max-height:240px;overflow:auto}
+.fi{padding:8px 0;border-bottom:1px solid #f0f1f4;font-size:11px;line-height:1.5}
+.fi:last-child{border:none}
+.fi .t{color:#a0a6b0;font-size:10px}
+.fi .x{color:#374151;margin-top:2px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kp{background:#f8f9fb;border-radius:8px;padding:10px}
+.kp .v{font-size:19px;font-weight:600;color:#4f46e5}
+.kp .v.g{color:#0f8a63}
+.kp .v.r{color:#d4380d}
+.kp .l{font-size:11px;color:#8b919c;margin-top:1px}
+table.data{width:100%;border-collapse:collapse;font-size:11px}
+table.data th{text-align:left;color:#9aa0ab;font-weight:500;padding:6px 5px;border-bottom:1px solid #e8eaef}
+table.data td{padding:6px 5px;border-bottom:1px solid #f0f1f4;color:#555}
+.tabbar{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}
+.tab{font-size:12px;padding:5px 11px;border-radius:7px;color:#6b7280;background:#f3f4f8}
+.tab.on{background:#4f46e5;color:#fff}
+.upbox{border:1px dashed #c7d2fe;background:#fafbff;border-radius:9px;padding:12px;margin-top:9px}
+.upbox label{display:inline-block;font-size:12px;color:#4f46e5;cursor:pointer;border:1px solid #c7d2fe;border-radius:7px;padding:5px 10px;background:#fff}
+.upbox input[type=file]{display:none}
+#toastWrap{position:fixed;right:22px;bottom:22px;z-index:99;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{background:#1f2430;color:#fff;border-radius:10px;padding:11px 14px;font-size:12px;max-width:290px;box-shadow:0 8px 24px #0002;animation:tin .25s ease}
+.toast b{display:block;font-size:12px;margin-bottom:2px}
+.toast.n{background:#4f46e5}
+.toast.s{background:#0f8a63}
+@keyframes tin{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.note{background:#f8f9fb;border-left:3px solid #818cf8;padding:10px 12px;border-radius:0 8px 8px 0;font-size:12px;color:#5f6673;line-height:1.7}
+.switchline{display:flex;align-items:center;gap:9px;margin-top:13px;padding:10px 12px;background:#f8f9fb;border-radius:9px;font-size:12px}
+.sw{width:36px;height:20px;border-radius:10px;background:#d8dbe1;position:relative;cursor:pointer;flex:none;transition:.15s}
+.sw:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.15s}
+.sw.on{background:#4f46e5}
+.sw.on:after{left:18px}
+@media(max-width:1180px){.layout{grid-template-columns:170px 1fr}.side{display:none}}
+@media(max-width:760px){.layout{grid-template-columns:1fr;padding:12px}.nav{position:static;display:flex;gap:5px;overflow:auto;padding-bottom:4px}.nav-t{display:none}.nav-i{white-space:nowrap;margin:0}.seg{grid-template-columns:1fr}.top{padding:0 12px;gap:8px}.badge{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toastWrap"></div>
+<script>
+/* ============ 00 配置 ============ */
+const CFG={version:"v3.0 · 需求自述与实付分账",weights:{sameShop:50,gapCover:30,budgetClose:15,hateMatch:12,sameDorm:25,samePark:14,crossPark:5,creditCap:9.9},params:{defaultMateItems:20,defaultActual:40}};
+const STEPS=["发布需求","智能匹配","搭子应答","约定确认","代下单·实付","分账转账","到账确认","配送追踪","完成评价"];
+const SHOPS=[
+ {name:"张亮麻辣烫",threshold:40,eta:28,items:[{n:"基础麻辣烫套餐",p:24},{n:"鹌鹑蛋",p:2},{n:"嫩豆腐",p:3},{n:"金针菇",p:3},{n:"午餐肉",p:4},{n:"宽粉",p:4},{n:"小青菜",p:2},{n:"撒尿牛丸",p:5}]},
+ {name:"沙县小吃",threshold:25,eta:18,items:[{n:"鸡腿饭",p:18},{n:"蒸饺",p:6},{n:"拌面",p:5},{n:"扁肉",p:7},{n:"卤蛋",p:2},{n:"青菜",p:3}]},
+ {name:"黄焖鸡米饭",threshold:30,eta:22,items:[{n:"黄焖鸡标准份",p:22},{n:"米饭",p:2},{n:"土豆",p:3},{n:"香菇",p:4},{n:"金针菇",p:4},{n:"加鸡腿",p:7}]},
+ {name:"螺蛳粉",threshold:26,eta:25,items:[{n:"招牌螺蛳粉",p:16},{n:"炸蛋",p:3},{n:"腐竹",p:3},{n:"酸笋加量",p:4},{n:"鸭脚",p:5},{n:"青菜",p:2}]},
+ {name:"蜜雪冰城",threshold:20,eta:15,items:[{n:"冰鲜柠檬水",p:4},{n:"珍珠奶茶",p:7},{n:"摩天脆脆",p:3},{n:"摇摇奶昔",p:8},{n:"圣代",p:6},{n:"布丁",p:2}]}
+];
+const ALIAS=[{n:"张亮麻辣烫",k:["张亮","麻辣烫","张亮麻辣"]},{n:"沙县小吃",k:["沙县","拌面","蒸饺","扁肉"]},{n:"黄焖鸡米饭",k:["黄焖鸡","黄焖鸡米饭"]},{n:"螺蛳粉",k:["螺蛳粉","螺蛳"]},{n:"蜜雪冰城",k:["蜜雪","柠檬水","奶茶"]}];
+const qrSvg='<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 18 18"><rect width="18" height="18" fill="#fff"/><path fill="#111" d="M1 1h5v5H1zM2 2h3v3H2zM12 1h5v5h-5zM13 2h3v3h-3zM1 12h5v5H1zM2 13h3v3H2z"/><path fill="#111" d="M7 1h1v1H7zM9 1h2v1H9zM7 3h1v1H7zM8 4h2v1H8zM7 7h3v1H7zM11 7h1v1h-1zM13 7h2v1h-2zM8 9h1v1H8zM10 9h3v1h-3zM14 9h1v1h-1zM7 11h2v1H7zM10 11h1v1h-1zM12 11h3v1h-3zM8 13h1v1H8zM10 13h2v1h-2zM13 13h1v1h-1zM7 15h3v1H7zM11 15h1v1h-1zM13 15h2v1h-2zM15 7h2v1h-2zM16 10h1v1h-1zM7 9h1v1H7z"/></svg>';
+const demoQR="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qrSvg);
+
+/* ============ 01 数据层（localStorage 模拟云数据库） ============ */
+const DB={
+ KEY:"campus_pindan_v3",
+ d:{users:[],orders:[],pool:[],notices:[],meta:{}},
+ load(){try{const r=localStorage.getItem(this.KEY);if(r){this.d=JSON.parse(r);return true;}}catch(e){}this.seed();this.save();return false;},
+ save(){try{localStorage.setItem(this.KEY,JSON.stringify(this.d));}catch(e){}},
+ seed(){this.d={users:[
+  {id:"u0",name:"林小满（我）",emoji:"🌸",color:"#fde8ef",dorm:"杏苑 1-3 栋",budget:22,hate:"香菜",credit:96,qrWechat:demoQR,qrAlipay:null},
+  {id:"u1",name:"不吃香菜的鱼",emoji:"🐟",color:"#e1f5ee",dorm:"杏苑 1-3 栋",budget:19,hate:"香菜",credit:98,want:"张亮麻辣烫，想凑个起送",canAdd:12,itemsNote:"大概点 20 块",qrWechat:demoQR,qrAlipay:null},
+  {id:"u2",name:"干饭王",emoji:"🍚",color:"#faece7",dorm:"杏苑 1-3 栋",budget:25,hate:"芹菜",credit:92,want:"黄焖鸡米饭，找个搭子",canAdd:15,itemsNote:"大概 18 块",qrWechat:null,qrAlipay:null},
+  {id:"u3",name:"早八困神",emoji:"😴",color:"#eeedfe",dorm:"桃园 5-6 栋",budget:18,hate:"葱",credit:95,want:"螺蛳粉，能吃辣",canAdd:8,itemsNote:"大概 16 块",qrWechat:null,qrAlipay:null},
+  {id:"u4",name:"麻辣烫狂魔",emoji:"🌶️",color:"#fcebeb",dorm:"杏苑 4-5 栋",budget:30,hate:"无",credit:89,want:"张亮麻辣烫，加丸子",canAdd:20,itemsNote:"大概 22 块",qrWechat:null,qrAlipay:null},
+  {id:"u5",name:"省钱小能手",emoji:"💰",color:"#faeeda",dorm:"杏苑 1-3 栋",budget:15,hate:"花生",credit:97,want:"蜜雪冰城，凑个第二杯半价",canAdd:6,itemsNote:"大概 10 块",qrWechat:null,qrAlipay:null}
+ ],orders:[],pool:[],notices:[],meta:{me:"u0",metrics:{orders:0,totalT:0,waste:0,over:0,opened:0},createdAt:Date.now()}};},
+ reset(){this.seed();this.save();},
+ user(id){return this.d.users.find(u=>u.id===id);},
+ order(id){return this.d.orders.find(o=>o.id===id);},
+ addOrder(o){this.d.orders.push(o);this.save();},
+ updateOrder(id,p){const o=this.order(id);if(o){Object.assign(o,p);this.save();}},
+ addNotice(n){this.d.notices.unshift({id:"n"+Date.now()+Math.random().toString(36).slice(2,5),at:Date.now(),...n});this.save();},
+ addPool(p){this.d.pool.push(p);this.save();},
+ updatePool(id,p){const x=this.d.pool.find(y=>y.id===id);if(x){Object.assign(x,p);this.save();}}
+};
+
+/* ============ 02 云函数层（可替换为云端真函数） ============ */
+function normalizeShop(text){
+ const t=String(text||"").replace(/\s/g,"");
+ if(!t)return null;
+ for(const a of ALIAS)if(t.includes(a.n))return a.n;
+ for(const a of ALIAS)for(const k of a.k)if(t.includes(k))return a.n;
+ return null;
+}
+const CloudFn={
+ /* 需求解析：本地规则版，接 DeepSeek 时替换本函数，保持同样输出结构 */
+ parseDemand(text){
+  const shop=normalizeShop(text);
+  const hates=["香菜","芹菜","葱","花生","蒜","豆腐","金针菇","辣"].filter(h=>/(不要|不吃|忌|别放|不加)/.test(text)&&text.includes(h));
+  const g=text.match(/(?:还差|差|凑|缺)\s*(\d+(?:\.\d+)?)\s*(?:块|元)?/);
+  const b=text.match(/(?:预算|我出|打算花|控制在)\s*(\d+(?:\.\d+)?)\s*(?:块|元)?/);
+  const r=text.match(/(\d+)\s*[-~到]\s*(\d+)\s*(?:块|元)?/);
+  const gap=g?+g[1]:null;
+  const budget=b?+b[1]:(r?Math.round((+r[1]+ +r[2])/2):null);
+  const needType=gap!=null?"gap":(budget!=null?"budget":"open");
+  return{shop,shopKey:shop?"shop_"+(SHOPS.findIndex(s=>s.name===shop)+1):null,hate:hates[0]||"无",gap,budget,needType,source:"rule",text};
+ },
+ /* 匹配官：店名归一化优先，金额互补其次，忌口兼容 + 距离 + 信用 */
+ matchPartner(order,users){
+  const W=CFG.weights,park=d=>(d||"").split(" ")[0];
+  return users.filter(u=>u.id!==order.openid).map(u=>{
+   let score=0;const why=[];
+   const uShop=normalizeShop(u.want||"");
+   if(uShop&&uShop===order.shop){score+=W.sameShop;why.push(["同店 "+uShop,"g"]);}
+   else if(uShop){score+=W.crossPark;why.push(["别的店："+uShop,"o"]);}
+   if(order.needType==="gap"&&order.gap!=null){
+    if((u.canAdd||0)>=order.gap){score+=W.gapCover;why.push(["愿凑 ¥"+u.canAdd+"，盖住你差的 ¥"+order.gap,"g"]);}
+   }else if(order.needType==="budget"&&order.budget!=null){
+    const d=Math.abs(u.budget-order.budget);
+    if(d<=4){score+=W.budgetClose;why.push(["预算相近 ¥"+u.budget,"g"]);}
+   }
+   const bad=u.hate&&u.hate!=="无"&&order.wantItems&&order.wantItems.includes(u.hate);
+   if(bad)return null;
+   if(u.hate!=="无"&&u.hate===order.hate){score+=W.hateMatch;why.push(["同样不吃"+u.hate,"g"]);}
+   if(u.dorm===order.dorm){score+=W.sameDorm;why.push(["同栋","g"]);}
+   else if(park(u.dorm)===park(order.dorm)){score+=W.samePark;why.push(["同园区",""]);}
+   else{why.push(["跨区顺路","o"]);}
+   score+=Math.min(u.credit*0.1,W.creditCap);
+   return{...u,score:Math.round(score*10)/10,why};
+  }).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,2);
+ },
+ /* 备选增强：帮我凑单模式下的贪心凑单，保留原始高光 */
+ greedyAddon(order,mate){
+  const shop=SHOPS.find(s=>s.name===order.shop)||SHOPS[0];
+  const main=shop.items[0],adds=shop.items.slice(1);
+  const fit=s=>{
+   let my=Math.ceil(s/2),his=s-my,shift=0;
+   if(his>mate.budget){const d=his-mate.budget;if(my+d<=order.budget)return{my:my+d,his:mate.budget,shift:d,ok:true};return{my,his,shift:0,ok:false};}
+   if(my>order.budget){const d=my-order.budget;if(his+d<=mate.budget)return{my:order.budget,his:his+d,shift:d,ok:true};return{my,his,shift:0,ok:false};}
+   return{my,his,shift,ok:true};
+  };
+  let best=null;
+  for(let mask=0;mask<(1<<adds.length);mask++){
+   let s=main.p,sub=[],idx=0;
+   for(let i=0;i<adds.length;i++)if(mask&(1<<i)){s+=adds[i].p;sub.push(adds[i]);idx+=i;}
+   if(s<shop.threshold)continue;
+   const f=fit(s);if(!f.ok)continue;
+   if(!best||s<best.sum||(s===best.sum&&idx<best.idx))best={sum:s,sub,idx,...f};
+  }
+  if(!best){const s=adds.reduce((a,x)=>a+x.p,main.p);best={sum:s,sub:adds,idx:999,...fit(s)};}
+  return{picked:[main,...best.sub],sum:best.sum,my:best.my,his:best.his,shift:best.shift,adjusted:best.shift>0,threshold:shop.threshold,eta:shop.eta,over:best.his>mate.budget||best.my>order.budget};
+ },
+ /* 实付分账：下单后按真实金额 + 分账方式算，双边预算帽保留 */
+ settle(o,actual,mateItems){
+  const m=DB.user(o.mate),me=DB.user(o.openid);
+  let matePay;
+  if(o.split==="separate")matePay=Math.min(mateItems,actual);
+  else if(o.split==="even")matePay=Math.ceil(actual/2);
+  else{const myItems=Math.max(0,actual-mateItems);matePay=Math.round(actual*mateItems/Math.max(1,myItems+mateItems));}
+  let myPay=actual-matePay,shift=0;
+  if(matePay>m.budget){shift=matePay-m.budget;if(myPay+shift<=me.budget){matePay=m.budget;myPay=actual-matePay;}}
+  else if(myPay>me.budget){shift=myPay-me.budget;if(matePay+shift<=m.budget){myPay=me.budget;matePay=actual-myPay;}}
+  return{sum:actual,my:myPay,his:matePay,shift,adjusted:shift>0,over:matePay>m.budget||myPay>me.budget,method:o.split,eta:(SHOPS.find(s=>s.name===o.shop)||SHOPS[0]).eta};
+ },
+ makeChat(o,mate,bill){
+  const lines=[
+   "看到你也在找「"+o.shop+"」的搭子，我这边"+(o.needType==="gap"?"差 ¥"+o.gap+" 起送":"预算 ¥"+o.budget+"，想找人一起")+"。",
+   "咱们按"+({separate:"各付各的",even:"全单 AA",ratio:"按菜价比例"}[o.split])+"来：你点的部分大概 ¥"+(o.mateItems||CFG.params.defaultMateItems)+"，实付 ¥"+bill.sum+" 出来后按这个分。",
+  ];
+  if(bill.adjusted)lines.push("不过你预算 ¥"+mate.budget+"，多出的 "+bill.shift+" 块算我的 —— 下次带杯喝的就行");
+  else lines.push("都在各自预算内，下单后我发实付金额给你。");
+  lines.push("我当代下单人先垫付，你按 ¥"+bill.his+" 转我，转完回系统点「我已转账」。");
+  const memo="拼单 "+o.shop+(bill.adjusted?" · 多出的"+bill.shift+"块下次带杯喝的":"");
+  return{text:lines.join("\n"),memo,mode:o.parseSource||"rule",json:{to:mate.name,total:bill.sum,my:bill.my,his:bill.his,warning:bill.adjusted,memo}};
+ }
+};
+
+/* ============ 03 通知插件 ============ */
+const Notify={
+ toast(title,text,kind){
+  const w=document.getElementById("toastWrap");
+  if(w.children.length>2)w.removeChild(w.firstChild);
+  const d=document.createElement("div");d.className="toast "+(kind||"");
+  d.innerHTML="<b>"+esc(title)+"</b>"+esc(text);w.appendChild(d);
+  setTimeout(()=>d.remove(),4600);
+ },
+ push(type,title,text,kind){
+  DB.addNotice({type,title,text});this.toast(title,text,kind);
+  if(typeof Notification!=="undefined"&&Notification.permission==="granted")try{new Notification(title,{body:text});}catch(e){}
+  if(typeof render==="function")render();
+ },
+ async grant(){
+  if(typeof Notification==="undefined")return this.toast("不支持","当前浏览器不提供系统通知","n");
+  const r=await Notification.requestPermission();
+  this.toast(r==="granted"?"已开启":"未开启",r==="granted"?"系统级推送已就绪":"仍保留页面内推送流",r==="granted"?"s":"");
+ }
+};
+
+/* ============ 04 状态 ============ */
+const S={view:"publish",form:{text:"点张亮的麻辣烫，不要香菜，还差7块起送，我预算22左右，有人一起吗？",shop:"",shopKey:"",hate:"无",gap:7,budget:22,needType:"gap",split:"separate",dorm:"杏苑 1-3 栋",mateItems:CFG.params.defaultMateItems,autoPlan:false,parsed:false},matched:[],tab:"users"};
+
+/* ============ 05 工具 ============ */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function clock(){const d=new Date();return d.getHours().toString().padStart(2,"0")+":"+d.getMinutes().toString().padStart(2,"0");}
+function stepbar(stage){const n=stage+1;return '<div class="stepbar">'+STEPS.map((s,i)=>'<div class="step '+(i+1<n?"done":i+1===n?"on":"")+'"><b>'+(i+1<n?"✓":i+1)+"</b>"+s+(i<STEPS.length-1?'<i>›</i>':"")+"</div>").join("")+"</div>";}
+function statusTag(st){const m={1:["待应答","s1"],2:["待确认约定","s1"],3:["待代下单","s2"],4:["待转账","s2"],5:["待确认到账","s2"],6:["配送中","s2"],7:["待评价","s3"],8:["评价中","s3"],9:["已完成","s4"]};const x=m[st]||["草稿","s4"];return '<span class="status '+x[1]+'">'+x[0]+"</span>";}
+function curOrder(){const me=DB.d.meta.me;const l=DB.d.orders.filter(o=>o.openid===me||o.mate===me);return l[l.length-1]||null;}
+function copyText(t,label){if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>Notify.toast("已复制",label,"s"));else Notify.toast("复制失败","请手动选中文本复制","");}
+function orderListText(o){const b=o.bill;return "【拼单清单】"+o.shop+"\n"+(o.plan?"照单凑到 ¥"+b.sum+"：\n"+o.plan.picked.map(x=>x.n+" ¥"+x.p).join("\n"):"发起人需求："+o.text+"\n搭子大概点 ¥"+(o.mateItems||20))+"\n"+"实付合计 ¥"+b.sum+"\n"+"代下单人 "+DB.user(o.payer).name+" 垫付 ¥"+b.my+"\n"+"搭子 "+DB.user(o.mate).name+" 应付 ¥"+b.his;}
+function transferText(o){return "转给 "+DB.user(o.payer).name+" ¥"+o.bill.his+"\n附言："+o.chat.memo;}
+function uploadQR(input,field){
+ const f=input.files&&input.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=e=>{const img=new Image();img.onload=()=>{
+  const c=document.createElement("canvas");const s=Math.min(1,256/Math.max(img.width,img.height));
+  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  const u=DB.user(DB.d.meta.me);u[field]=c.toDataURL("image/png");DB.save();render();
+  Notify.toast("收款码已保存","仅配对搭子可见，存在本机浏览器","s");
+ };img.src=e.target.result;};
+ r.readAsDataURL(f);
+}
+function parseNow(){
+ const f=S.form;
+ const p=CloudFn.parseDemand(f.text||"");
+ if(!p.shop)return Notify.toast("没认出店名","在需求里写上店名，或手动在下面选一家","");
+ f.shop=p.shop;f.shopKey=p.shopKey;f.hate=p.hate;f.gap=p.gap==null?0:p.gap;f.budget=p.budget||f.budget;
+ f.needType=p.needType;f.parsed=true;render();
+ Notify.toast("需求已读成结构化","店："+p.shop+" · "+(p.needType==="gap"?"差 ¥"+p.gap:"预算 ¥"+p.budget),"s");
+}
+function pickSet(key,val){S.form[key]=val;render();}
+
+/* ============ 06 渲染 ============ */
+function render(){
+ const me=DB.user(DB.d.meta.me);
+ document.getElementById("app").innerHTML=
+ '<div class="top"><div class="logo"><i></i>校园拼单搭子</div><span class="badge">'+CFG.version+'</span>'+
+ '<span class="badge" style="background:#f0fdf6;color:#0f8a63">不代下单 · 不碰真钱 · 清单交付</span><div class="spacer"></div>'+
+ '<div class="idbox"><span>当前身份</span><select class="sel" onchange="switchUser(this.value)">'+
+ DB.d.users.map(u=>'<option value="'+u.id+'" '+(u.id===DB.d.meta.me?"selected":"")+'>'+esc(u.name)+'</option>').join("")+'</select></div>'+
+ '<button class="btn g sm" onclick="Notify.grant()">开启系统通知</button>'+
+ '<button class="btn g sm" onclick="resetAll()">重置演示数据</button></div>'+
+ '<div class="layout">'+nav()+'<div>'+view()+'</div>'+side(me)+'</div>';
+}
+function nav(){
+ const n=DB.d.pool.filter(p=>p.status===1&&p.mate!==DB.d.meta.me).length;
+ const items=[["publish","＋","发布需求",0],["pool","◉","需求池",n],["mine","▤","我的拼单",0],["profile","☺","我的资料",0],["notice","♢","消息中心",DB.d.notices.length],["data","▦","数据看板",0]];
+ return '<div class="card nav"><div class="nav-t">工作台</div>'+items.map(x=>'<div class="nav-i '+(S.view===x[0]?"on":"")+'" onclick="go(\''+x[0]+'\')"><em>'+x[1]+'</em>'+x[2]+(x[3]?'<span class="nav-n">'+x[3]+'</span>':"")+"</div>").join("")+
+ '<div class="divider"></div><div class="nav-t">边界说明</div><div class="note" style="font-size:11px">你写需求，系统只撮合与记账。下单在美团/饿了么，转账在微信/支付宝 —— 平台不碰钱。</div></div>';
+}
+function side(me){
+ const a=[["匹配官","店名归一化 · 金额互补 · 忌口兼容","run"],["算账官","实付后分账 · 双边预算帽 · 禁 LLM","ok"],["社牛官","需求解析 · 自由输入转 JSON · 超时回落",""]];
+ return '<div class="side"><div class="card"><div class="h1" style="font-size:14px">Agent 工作台</div><div class="sub">三个子 Agent 按契约解耦</div>'+
+ a.map(x=>'<div class="agent"><div class="h"><span class="dot '+x[2]+'"></span>'+x[0]+'</div><div class="d">'+x[1]+'</div></div>').join("")+'</div>'+
+ '<div class="card"><div class="h1" style="font-size:14px">实时推送流</div><div class="sub">本地模拟，可换订阅消息</div><div class="feed">'+
+ (DB.d.notices.length?DB.d.notices.slice(0,12).map(n=>'<div class="fi"><div class="t">'+clock()+' · '+esc(n.type)+'</div><div class="x">'+esc(n.title)+" · "+esc(n.text)+"</div></div>").join(""):'<div class="empty" style="padding:18px">暂无推送</div>')+
+ '</div></div><div class="card"><div class="h1" style="font-size:14px">当前身份</div><div class="sub">楼栋粒度，收款码自愿上传</div>'+
+ '<div class="row"><div class="avatar" style="background:'+me.color+'">'+me.emoji+'</div><div><div style="font-weight:500">'+esc(me.name)+'</div><div style="font-size:11px;color:#8b919c">'+esc(me.dorm)+' · 预算 ¥'+me.budget+' · 忌口'+esc(me.hate)+'</div></div></div>'+
+ '<div style="font-size:11px;color:#8b919c;margin-top:8px">收款码：'+(me.qrWechat?"微信已上传 ✓":"未上传")+' / '+(me.qrAlipay?"支付宝已上传 ✓":"未上传")+'</div>'+
+ '<button class="btn s sm" style="margin-top:8px" onclick="go(\'profile\')">管理收款码 →</button></div></div>';
+}
+function view(){
+ if(S.view==="publish")return vPublish();if(S.view==="pool")return vPool();if(S.view==="mine")return vMine();
+ if(S.view==="profile")return vProfile();if(S.view==="notice")return vNotice();return vData();
+}
+function vPublish(){
+ const f=S.form;
+ const shop=SHOPS.find(s=>s.name===f.shop);
+ const parsedTags=f.parsed?[
+  ["店名："+f.shop,"b"],["忌口："+f.hate,"g"],
+  f.needType==="gap"?["差 ¥"+f.gap+" 起送","o"]:f.needType==="budget"?["预算 ¥"+f.budget,"o"]:["不写金额",""]
+ ].map(t=>'<span class="tag '+t[1]+'">'+esc(t[0])+'</span>').join(""):'<span class="hint">点上面的按钮，系统会把你的原话读成结构化字段</span>';
+ return '<div class="card"><div class="h1">发布拼单需求</div><div class="sub">你写人话，系统负责归一化和找人 —— 不用先填精确价格</div>'+stepbar(0)+
+ '<div class="fld"><label>你想怎么拼 <b>*</b>（原话就行）</label><textarea id="demandText" rows="3" placeholder="例：点张亮的麻辣烫，不要香菜，还差7块起送，我预算22左右" oninput="S.form.text=this.value">'+esc(f.text)+'</textarea></div>'+
+ '<div class="row mt"><button class="btn s" onclick="parseNow()">让系统读一下 →</button><span class="hint">当前为本地规则解析，接 DeepSeek 后替换同一函数</span></div>'+
+ '<div class="parsed">'+parsedTags+'</div><div class="divider"></div>'+
+ '<div style="font-size:13px;font-weight:500">你想拼什么 <span class="hint">· 决定匹配官按什么找人</span></div>'+
+ '<div class="seg">'+[["gap","还差几块起送","找愿意凑够的人"],["budget","我预算多少","找预算相近的人"],["open","先不写金额","找到人再商量"]].map(x=>'<div class="'+(f.needType===x[0]?"on":"")+'" onclick="pickSet(\'needType\',\''+x[0]+'\')"><div class="t">'+x[1]+'</div><div class="d">'+x[2]+'</div></div>').join("")+'</div>'+
+ (f.needType==="gap"?'<div class="fld" style="margin-top:11px;max-width:220px"><label>还差多少钱</label><input type="number" min="1" value="'+(f.gap||7)+'" oninput="S.form.gap=+this.value||0"></div>':"")+
+ (f.needType==="budget"?'<div class="fld" style="margin-top:11px;max-width:220px"><label>我的预算</label><input type="number" min="1" value="'+(f.budget||20)+'" oninput="S.form.budget=+this.value||0"></div>':"")+
+ '<div class="divider"></div><div style="font-size:13px;font-weight:500">钱怎么分 <span class="hint">· 下单后按实付金额算</span></div>'+
+ '<div class="seg">'+[["separate","各付各的","各自点的各自付"],["even","全单 AA","实付总额平摊"],["ratio","按菜价比例","各报菜价按比例"]].map(x=>'<div class="'+(f.split===x[0]?"on":"")+'" onclick="pickSet(\'split\',\''+x[0]+'\')"><div class="t">'+x[1]+'</div><div class="d">'+x[2]+'</div></div>').join("")+'</div>'+
+ '<div class="fld" style="margin-top:11px"><label>宿舍楼栋</label><input value="'+esc(f.dorm)+'" oninput="S.form.dorm=this.value"></div>'+
+ '<div class="switchline"><div class="sw '+(f.autoPlan?"on":"")+'" onclick="pickSet(\'autoPlan\',!S.form.autoPlan)"></div><div><b>帮我凑单（进阶）</b><div class="hint">开启后系统按起送线生成菜品清单，保留贪心凑单与 1 元差额高光；默认关闭，走你自己的需求。</div></div></div>'+
+ '<div class="infobox"><b>为什么不用填精确价格？</b>真实订单价只有下单后才知道。发布时写个大概或"还差几块"就够了，代下单人填实付后系统再算各自应付。</div>'+
+ '<div class="row mt end"><button class="btn p" onclick="publish()">发布并智能匹配 →</button></div></div>';
+}
+function vPool(){
+ const me=DB.d.meta.me,list=DB.d.pool.filter(p=>p.status<=2);
+ return '<div class="card"><div class="h1">需求池</div><div class="sub">大家自己写的需求 · 切换身份后可接单</div>'+
+ (list.length?list.map(p=>{const o=DB.order(p.orderId),u=DB.user(o.openid),can=o.openid!==me&&p.status===1;
+  return '<div class="req"><div class="top-r"><div><div style="font-weight:500">'+esc(o.shop)+' · '+esc(o.text)+'</div><div class="who">'+u.emoji+' '+esc(u.name)+' · '+esc(o.dorm)+' · '+(o.needType==="gap"?"还差 ¥"+o.gap:o.needType==="budget"?"预算 ¥"+o.budget:"金额待商量")+'</div></div>'+statusTag(1)+'</div>'+
+  '<div class="tags"><span class="tag b">'+({separate:"各付各的",even:"全单 AA",ratio:"按菜价比例"}[o.split])+'</span><span class="tag">忌口 '+esc(o.hate)+'</span><span class="tag">'+clock()+' 发布</span></div>'+
+  '<div class="row mt end">'+(can?'<button class="btn p sm" onclick="takeOrder(\''+p.id+'\')">以当前身份接单</button>':'<span class="hint">'+(o.openid===me?"这是你发布的":"已有人应答")+'</span>')+'</div></div>';
+ }).join(""):'<div class="empty"><div class="eicon">◌</div>需求池是空的，先发布一单</div>')+'</div>';
+}
+function vProfile(){
+ const u=DB.user(DB.d.meta.me);
+ const qrbox=(field,label)=>'<div><div style="font-size:12px;color:#6b7280;margin-bottom:5px">'+label+'</div>'+
+  (u[field]?'<img class="qr" src="'+u[field]+'"><div style="font-size:11px;color:#0f8a63;margin-top:4px">已上传 ✓</div>':'<div style="width:118px;height:118px;border:1px dashed #dfe3ea;border-radius:8px;display:grid;place-items:center;color:#a0a6b0;font-size:11px">未上传</div>')+
+  '<div class="upbox" style="margin-top:7px"><label>上传图片<input type="file" accept="image/*" onchange="uploadQR(this,\''+field+'\')"></label></div></div>';
+ return '<div class="card"><div class="h1">我的资料 · 收款码</div><div class="sub">收款码自愿上传，仅配对搭子可见</div>'+
+ '<div class="roleline"><span class="dot"></span>当前身份：<b>'+esc(u.name)+'</b> · '+esc(u.dorm)+' · 预算 ¥'+u.budget+' · 忌口'+esc(u.hate)+' · 想拼'+(u.want?esc(u.want):"（未填）")+'</div>'+
+ '<div class="grid2">'+qrbox("qrWechat","微信收款码")+qrbox("qrAlipay","支付宝收款码")+'</div>'+
+ '<div class="infobox"><b>你的需求卡</b><br>想拼：'+esc(u.want||"—")+'<br>大概点：'+esc(u.itemsNote||"—")+'<br>愿意凑：¥'+(u.canAdd||0)+'<br>系统用这些字段跟别人的自述需求做匹配。</div>'+
+ '<div class="warnbox">系统不碰钱：不做资金托管、不做担保交易、不做自动扣款。转账在你和搭子的微信/支付宝之间完成，系统只做记账、提醒与人工确认。</div></div>';
+}
+function vNotice(){
+ return '<div class="card"><div class="h1">消息中心</div><div class="sub">全部推送记录持久化在 localStorage</div>'+
+ (DB.d.notices.length?DB.d.notices.map(n=>'<div class="req"><div class="top-r"><div style="font-weight:500">'+esc(n.title)+'</div><span class="hint">'+new Date(n.at).toLocaleString("zh-CN")+'</span></div><div class="desc" style="font-size:12px;color:#6b7280">'+esc(n.text)+'</div><div class="tags"><span class="tag">'+esc(n.type)+'</span></div></div>').join(""):'<div class="empty"><div class="eicon">♢</div>暂无消息</div>')+'</div>';
+}
+function vData(){
+ const m=DB.d.meta.metrics,tabs=[["users","用户 / 搭子池"],["orders","订单表"],["notices","推送记录"],["contract","契约与边界"]];
+ let t="";
+ if(S.tab==="users")t='<table class="data"><tr><th>openid</th><th>昵称</th><th>想拼</th><th>愿凑</th><th>预算</th><th>忌口</th></tr>'+DB.d.users.map(u=>'<tr><td>'+u.id+'</td><td>'+u.emoji+' '+esc(u.name)+'</td><td>'+esc(u.want||"—")+'</td><td>¥'+(u.canAdd||0)+'</td><td>¥'+u.budget+'</td><td>'+esc(u.hate)+'</td></tr>').join("")+'</table>';
+ else if(S.tab==="orders")t='<table class="data"><tr><th>订单号</th><th>发起人</th><th>搭子</th><th>阶段</th><th>实付</th><th>分账</th></tr>'+(DB.d.orders.length?DB.d.orders.map(o=>'<tr><td>'+o.id+'</td><td>'+esc(DB.user(o.openid).name)+'</td><td>'+(o.mate?esc(DB.user(o.mate).name):"—")+'</td><td>'+o.stage+'/9</td><td>'+(o.bill?"¥"+o.bill.sum:"—")+'</td><td>'+(o.bill?"¥"+o.bill.my+"/¥"+o.bill.his:"—")+'</td></tr>').join(""):'<tr><td colspan="6" style="text-align:center;color:#a0a6b0">暂无订单</td></tr>')+'</table>';
+ else if(S.tab==="notices")t='<table class="data"><tr><th>时间</th><th>类型</th><th>标题</th><th>内容</th></tr>'+(DB.d.notices.length?DB.d.notices.slice(0,20).map(n=>'<tr><td>'+new Date(n.at).toLocaleTimeString("zh-CN")+'</td><td>'+esc(n.type)+'</td><td>'+esc(n.title)+'</td><td>'+esc(n.text)+'</td></tr>').join(""):'<tr><td colspan="4" style="text-align:center;color:#a0a6b0">暂无推送</td></tr>')+'</table>';
+ else t='<div class="note">Order 契约：<b>{text, shopKey, shop, needType, gap, budget, split, mateItems, dorm, hate, autoPlan, openid}</b>。<br><br>三个云函数：<b>parseDemand</b>（原话 → 结构化字段，本地规则版可换 LLM）→ <b>matchPartner</b>（店名归一化 + 金额互补 + 忌口兼容 + 距离）→ <b>settle</b>（实付后按分账方式算，双边预算帽，纯代码禁 LLM）。<b>greedyAddon</b> 是可选增强，只在「帮我凑单」开启时跑。<br><br><b>交易边界：</b>系统输出「需求卡 + 实付分账 + 复制清单/转账信息」。下单由代下单人在美团/饿了么完成，转账由搭子扫收款码在微信/支付宝完成；系统只做记账、提醒与「我已下单 / 我已转账 / 确认收款」三次人工确认，不碰真钱。<br><br>只收 openid 与楼栋粒度；收款码自愿上传、存本机；不收手机号门牌。</div>';
+ return '<div class="card"><div class="h1">数据看板</div><div class="sub">四指标口径 · 当前为演示数据</div>'+
+ '<div class="kpi"><div class="kp"><div class="v">'+m.orders+'</div><div class="l">完成单数（目标 ≥30）</div></div>'+
+ '<div class="kp"><div class="v g">'+(m.orders?Math.round(m.totalT/m.orders):0)+'s</div><div class="l">平均耗时（目标 ≤45s）</div></div>'+
+ '<div class="kp"><div class="v '+(m.orders&&m.waste/m.orders>0.1?"r":"g")+'">'+(m.orders?Math.round(m.waste/m.orders*100):0)+'%</div><div class="l">浪费率（目标 ≤10%）</div></div>'+
+ '<div class="kp"><div class="v '+(m.over?"r":"g")+'">'+m.over+'</div><div class="l">超预算事故（目标 0）</div></div></div>'+
+ '<div class="divider"></div><div class="tabbar">'+tabs.map(x=>'<button class="tab '+(S.tab===x[0]?"on":"")+'" onclick="S.tab=\''+x[0]+'\';render()">'+x[1]+'</button>').join("")+'</div>'+t+'</div>';
+}
+function vMine(){
+ const me=DB.d.meta.me,o=curOrder();
+ if(!o)return '<div class="card"><div class="h1">我的拼单</div><div class="sub">当前身份下还没有订单</div><div class="empty"><div class="eicon">▤</div>去「发布需求」写一条吧</div></div>';
+ const isPayer=o.payer===me,isMate=o.mate===me;
+ const role=isPayer?"代下单人":(isMate?"搭子（分摊人）":"观察者");
+ let body="";
+ const head='<div class="card"><div class="h1">我的拼单 · '+esc(o.shop)+'</div><div class="sub">订单 '+esc(o.id)+' · 角色：<b style="color:#4f46e5">'+role+'</b> · '+statusTag(o.stage)+'</div>'+
+ '<div class="roleline"><span class="dot"></span>代下单人：<b>'+esc(DB.user(o.payer).name)+'</b>'+(o.bill?' 垫付 ¥'+o.bill.my:'')+' ｜ 搭子：<b>'+esc(DB.user(o.mate||o.openid).name)+'</b>'+(o.bill?' 应付 ¥'+o.bill.his:'')+'</div>';
+ if(o.stage===1){
+  body='<div class="infobox">你发布的需求：<b>'+esc(o.text)+'</b><br>系统已读成：'+esc(o.shop)+' · '+(o.needType==="gap"?"还差 ¥"+o.gap:o.needType==="budget"?"预算 ¥"+o.budget:"金额待商量")+' · 分账 '+({separate:"各付各的",even:"全单 AA",ratio:"按菜价比例"}[o.split])+'</div>'+stepbar(1)+
+  '<div style="font-weight:500;margin:12px 0 9px">匹配官输出 · Top 2 搭子</div>'+
+  (S.matched.length?S.matched.map((m,i)=>'<div class="match '+(i===0?"top":"")+'"><div class="av" style="background:'+m.color+'">'+m.emoji+'</div><div class="info"><div class="nm">'+esc(m.name)+(i===0?'<span class="tag g">首选</span>':"")+'</div><div class="meta">'+esc(m.dorm)+' · 想拼'+esc(m.want||"—")+' · 愿凑 ¥'+(m.canAdd||0)+'</div><div class="why">'+m.why.map(w=>'<span class="tag '+w[1]+'">'+esc(w[0])+'</span>').join("")+'</div></div><div class="sc">'+m.score+'</div></div>').join(""):"")+
+  '<div class="row mt end">'+(o.openid===me?'<button class="btn g" onclick="simAccept()">模拟搭子接受</button>':'<button class="btn p" onclick="go(\'pool\')">去需求池接单</button>')+'</div>';
+ }else if(o.stage===2){
+  body='<div class="okbox">✓ '+esc(DB.user(o.mate).name)+' 接受了。先确认约定与话术，再由代下单人去平台下单。</div>'+stepbar(2)+
+  '<div class="roleline">店：<b>'+esc(o.shop)+'</b> ｜ 分账：<b>'+({separate:"各付各的",even:"全单 AA",ratio:"按菜价比例"}[o.split])+'</b> ｜ 代下单人：<b>'+esc(DB.user(o.payer).name)+'</b></div>'+
+  '<div class="fld" style="max-width:200px"><label>搭子大概点多少钱（分账参考）</label><input type="number" min="1" value="'+(o.mateItems||CFG.params.defaultMateItems)+'" oninput="S.form.mateItems=+this.value||0"></div>'+
+  '<div class="row mt end">'+(o.openid===me?'<button class="btn p" onclick="confirmPlan()">确认约定，去下单 →</button>':'<span class="hint">等发起人确认约定</span>')+'</div>';
+ }else if(o.stage===3){
+  const it=o.mateItems||CFG.params.defaultMateItems;
+  body=stepbar(3)+'<div style="font-weight:500">'+esc(o.shop)+' · 下单前约定</div>'+
+  '<div class="infobox">'+esc(DB.user(o.mate).name)+' 大概点 ¥'+it+'，按<b>'+({separate:"各付各的",even:"全单 AA",ratio:"按菜价比例"}[o.split])+'</b>分。实际金额以订单页为准 —— 现在不猜价。</div>';
+  if(o.plan){body+='<div style="font-weight:500;margin-top:12px">凑单清单 · 系统生成（进阶模式）</div><table class="bill">'+o.plan.picked.map(x=>'<tr><td>'+esc(x.n)+'</td><td>¥'+x.p+'</td></tr>').join("")+'<tr class="tot"><td>合计 · 起送 ¥'+o.plan.threshold+'</td><td>¥'+o.plan.sum+'</td></tr></table>';}
+  body+='<div class="chat"><div class="lb">给搭子的话术</div><button class="btn s sm copy" onclick="copyChat()">复制话术</button>'+esc(o.chat.text).replace(/\n/g,"<br>")+'</div>';
+  if(isPayer){
+   body+='<div class="paycard"><div class="hd">下单清单卡 · 你负责下单</div><div style="font-size:12px;color:#6b7280">照上面约定去美团/饿了么下单。<b>下单后</b>把订单页显示的实付金额填进来，系统才算账。</div>'+
+    '<div class="fld" style="margin-top:11px;max-width:230px"><label>实付总价（订单页金额）<b>*</b></label><input id="actualInput" type="number" min="1" step="0.01" value="'+(o.plan?o.plan.sum:CFG.params.defaultActual)+'" oninput="S.form.actual=+this.value||0"></div>'+
+    '<div class="fld" style="margin-top:9px;max-width:230px"><label>订单尾号（对账用）</label><input id="tailInput" placeholder="如 8821"></div>'+
+    '<div class="row mt end"><button class="btn p" onclick="markOrdered()">我已下单 →</button></div></div>'+
+    '<div class="infobox">系统<b>不会自动跳转</b>美团/饿了么。凭约定自己打开 App 下单 —— 这是所有环境下唯一不翻车的交付方式。</div>';
+  }else{
+   body+='<div class="infobox">等待代下单人 '+esc(DB.user(o.payer).name)+' 下单并填实付金额。你不用猜价。</div>';
+  }
+ }else if(o.stage===4){
+  const b=o.bill;
+  body=stepbar(4)+'<div class="okbox">✓ 实付 ¥'+b.sum+' 已入账，订单尾号 '+esc(o.tail||"—")+'。系统按「'+({separate:"各付各的",even:"全单 AA",ratio:"按菜价比例"}[b.method])+'」算好了。</div>'+
+  '<table class="bill"><tr class="tot"><td>实付合计</td><td>¥'+b.sum+'</td></tr><tr><td>代下单人 '+esc(DB.user(o.payer).name)+' 垫付</td><td>¥'+b.my+'</td></tr><tr><td>搭子 '+esc(DB.user(o.mate).name)+' 应付</td><td>¥'+b.his+'</td></tr></table>'+
+  (b.adjusted?'<div class="warnbox">⚠️ 按约定本该 ¥'+(b.his+b.shift)+'，但搭子预算只有 ¥'+DB.user(o.mate).budget+'。系统把差额 ¥'+b.shift+' 转给预算更宽的你，话术同步改写 —— 没有偷偷抹掉。</div>':'<div class="okbox">双方都在预算内，按上面金额转账即可。</div>');
+  if(isMate){
+   const payer=DB.user(o.payer),qr=payer.qrWechat||payer.qrAlipay;
+   body+='<div class="transfercard"><div class="hd">转账信息卡 · 你负责转账</div>'+
+    '<div style="font-size:12px;color:#6b7280">收款人 '+esc(payer.name)+' · 应付 <b style="color:#d4380d;font-size:16px">¥'+b.his+'</b></div>'+
+    '<div style="font-size:12px;margin-top:6px">附言：'+esc(o.chat.memo)+'</div>'+
+    (qr?'<div class="qrwrap"><img class="qr" src="'+qr+'"><div class="qrnote">扫这个码转账<br>微信/支付宝「扫一扫」<br>输入 ¥'+b.his+'</div></div>':'<div class="warnbox">对方未上传收款码，请在群里私聊转账，转完回来点确认。</div>')+
+    '<div class="row mt"><button class="btn s sm" onclick="copyTransfer()">复制转账信息</button></div>'+
+    '<div class="row mt end"><button class="btn p" onclick="markTransferred()">我已转账 →</button></div></div>'+
+    '<div class="infobox">这张卡<b>不收钱、不扣款</b>。它只告诉你转给谁、转多少、写什么；真转账在微信/支付宝完成。</div>';
+  }else if(isPayer){
+   body+='<div class="warnbox">等待搭子 '+esc(DB.user(o.mate).name)+' 转账 ¥'+b.his+'。到账后你需要核对。</div>';
+  }
+ }else if(o.stage===5){
+  body=stepbar(5)+'<div class="warnbox">搭子已标记转账 ¥'+o.bill.his+'。请核对微信/支付宝是否到账。</div>';
+  if(isPayer)body+='<div class="row mt end"><button class="btn p" onclick="markReceived()">确认收款，开始配送 →</button></div>';
+  else body+='<div class="infobox">已标记转账，等代下单人确认到账。系统不假装知道钱到没到 —— 靠双方确认，这正是「不碰钱」的边界。</div>';
+ }else if(o.stage===6){
+  body=stepbar(6)+'<div class="infobox">配送追踪中 · 状态由 Agent 自动推送</div><div class="tl">'+
+  (o.track||[]).map(t=>'<div class="tl-i on">'+esc(t.t)+'<time>'+t.at+'</time></div>').join("")+'</div>';
+ }else if(o.stage===7){
+  body=stepbar(7)+'<div class="okbox">✓ 配送完成，请确认收货。</div><div class="row mt end"><button class="btn p" onclick="finishOrder()">确认收货 →</button></div>';
+ }else if(o.stage===8){
+  body=stepbar(8)+'<div class="okbox">✓ 已收货。给搭子打个分吧。</div><div class="row mt"><button class="btn ok" onclick="rate(5)">★★★★★ 很靠谱</button><button class="btn g" onclick="rate(4)">★★★★ 还行</button></div>';
+ }else{
+  body=stepbar(9)+'<div style="text-align:center;padding:18px 0"><div style="font-size:34px">🍜</div><div style="font-weight:600;margin-top:6px">拼单完成，开饭！</div><div style="color:#8b919c;font-size:12px;margin-top:4px">'+esc(o.shop)+' · 实付 ¥'+o.bill.sum+' · '+esc(o.dorm)+'</div></div>'+
+  '<div class="row mt end"><button class="btn p" onclick="go(\'data\')">查看评测数据 →</button></div>';
+ }
+ return head+body+'</div>';
+}
+
+/* ============ 07 动作 ============ */
+function go(v){S.view=v;render();window.scrollTo(0,0);}
+function switchUser(id){DB.d.meta.me=id;DB.save();S.matched=[];render();Notify.toast("身份已切换",DB.user(id).name,"n");}
+function resetAll(){DB.reset();S.view="publish";S.matched=[];render();Notify.toast("已重置","演示数据恢复初始状态","s");}
+function publish(){
+ const f=S.form;if(!f.shop||!f.dorm)return Notify.toast("先让系统读一下","点「让系统读一下」识别店名，并确认楼栋","");
+ if(f.needType==="gap"&&!f.gap)return Notify.toast("差多少没写","填一下还差几块起送","");
+ if(f.needType==="budget"&&!f.budget)return Notify.toast("预算没写","填一下你的预算","");
+ const id="O"+Date.now().toString().slice(-6);
+ const o={id,openid:DB.d.meta.me,payer:DB.d.meta.me,mate:null,shop:f.shop,shopKey:f.shopKey,text:f.text||"",needType:f.needType,gap:f.gap||0,budget:f.budget||0,split:f.split,mateItems:f.needType==="gap"?CFG.params.defaultMateItems:(f.mateItems||CFG.params.defaultMateItems),dorm:f.dorm,hate:f.hate||"无",autoPlan:!!f.autoPlan,parseSource:"rule",stage:1,plan:null,bill:null,chat:null,tail:null,track:[],at:Date.now()};
+ DB.addOrder(o);DB.addPool({id:"P"+id,orderId:id,status:1,mate:null,at:Date.now()});
+ S.matched=CloudFn.matchPartner(o,DB.d.users);S.view="mine";
+ Notify.push("匹配官","需求已发布","按「"+o.shop+"」归一化找到 "+S.matched.length+" 位候选，首选 "+S.matched[0].name,"n");
+}
+function takeOrder(pid){
+ const p=DB.d.pool.find(x=>x.id===pid);if(!p)return;const o=DB.order(p.orderId);
+ DB.updatePool(pid,{status:2,mate:DB.d.meta.me});DB.updateOrder(o.id,{stage:2,mate:DB.d.meta.me});S.view="mine";
+ Notify.push("匹配官","搭子应答",DB.user(DB.d.meta.me).name+" 接受拼单，代下单人："+DB.user(o.payer).name,"s");
+}
+function simAccept(){
+ const o=DB.d.orders.filter(x=>x.openid===DB.d.meta.me).pop();if(!o)return;const m=S.matched[0];if(!m)return;
+ DB.updatePool("P"+o.id,{status:2,mate:m.id});DB.updateOrder(o.id,{stage:2,mate:m.id});
+ Notify.push("匹配官","搭子应答",m.name+" 接受了你的拼单邀请","s");render();
+}
+function confirmPlan(){
+ const o=curOrder();if(!o||o.stage!==2||o.openid!==DB.d.meta.me)return;
+ const inp=document.getElementById("tailInput");
+ const mi=Math.max(1,S.form.mateItems||CFG.params.defaultMateItems);
+ let plan=null;
+ if(o.autoPlan){const m=DB.user(o.mate);plan=CloudFn.greedyAddon(o,m);}
+ DB.updateOrder(o.id,{stage:3,mateItems:mi,plan});
+ const o2=curOrder();const bill=plan?{sum:plan.sum,my:plan.my,his:plan.his,shift:plan.shift,adjusted:plan.adjusted}:CloudFn.settle(o2,(o2.plan?o2.plan.sum:CFG.params.defaultActual),mi);
+ const chat=CloudFn.makeChat(o2,DB.user(o2.mate),Object.assign({},bill,{adjusted:false,shift:0}));
+ DB.updateOrder(o.id,{preview:bill,chat});render();
+ Notify.push("社牛官","约定已确认","按「"+({separate:"各付各的",even:"全单 AA",ratio:"按菜价比例"}[o.split])+"」出话术，等代下单人填实付","n");
+}
+function copyChat(){if(curOrder()&&curOrder().chat)copyText(curOrder().chat.text,"话术已复制到剪贴板");}
+function copyList(){const o=curOrder();if(o&&o.bill)copyText(orderListText(o),"清单已复制，去美团/饿了么照单下单");}
+function copyTransfer(){const o=curOrder();if(o&&o.bill)copyText(transferText(o),"转账信息已复制，去微信/支付宝转账");}
+function markOrdered(){
+ const o=curOrder();if(!o||o.stage!==3||o.payer!==DB.d.meta.me)return;
+ const ai=document.getElementById("actualInput");
+ const ti=document.getElementById("tailInput");
+ const actual=+(S.form.actual||(ai&&ai.value)||(o.plan?o.plan.sum:CFG.params.defaultActual));
+ const tail=((ti&&ti.value)||"").trim()||"未填";
+ if(!actual||actual<=0)return Notify.toast("实付没填","填订单页显示的实付金额才能算账","");
+ const bill=CloudFn.settle(o,actual,o.mateItems||CFG.params.defaultMateItems);
+ const chat=CloudFn.makeChat(o,DB.user(o.mate),bill);
+ DB.updateOrder(o.id,{stage:4,tail,bill,chat,orderedAt:Date.now()});
+ DB.updatePool("P"+o.id,{status:3});
+ Notify.push("算账官","实付已入账","实付 ¥"+actual+"，代下单人 ¥"+bill.my+"，搭子 ¥"+bill.his+(bill.adjusted?"，发现 ¥"+bill.shift+" 差额并改写话术":""),"n");
+}
+function markTransferred(){
+ const o=curOrder();if(!o||o.stage!==4||o.mate!==DB.d.meta.me)return;
+ DB.updateOrder(o.id,{stage:5,transferredAt:Date.now()});
+ Notify.push("转账提醒","已标记转账","搭子 "+DB.user(o.mate).name+" 已完成 ¥"+o.bill.his+" 转账，请代下单人核对到账","n");
+}
+function markReceived(){
+ const o=curOrder();if(!o||o.stage!==5||o.payer!==DB.d.meta.me)return;
+ DB.updateOrder(o.id,{stage:6,receivedAt:Date.now()});DB.save();
+ Notify.push("系统","收款已确认","双方钱款两清，配送追踪启动","s");startDelivery();
+}
+function startDelivery(){
+ const o=curOrder();if(!o||o.stage!==6)return;
+ const steps=["商家已接单，正在备餐","骑手已取餐，正在赶来","骑手已到宿舍楼下","订单已送达，请取餐","配送完成"];
+ steps.forEach((t,i)=>setTimeout(()=>{
+  const cur=DB.order(o.id);if(!cur||cur.stage!==6)return;
+  cur.track.push({t,at:clock()});DB.save();
+  Notify.push("配送提醒",t,o.shop+" · 约 "+o.bill.eta+" 分钟送达",i===4?"s":"");
+  if(i===4){DB.updateOrder(o.id,{stage:7});render();}
+ },(i+1)*1100));
+}
+function finishOrder(){
+ const o=curOrder();if(!o||o.stage!==7)return;
+ DB.updateOrder(o.id,{stage:8});render();
+ Notify.push("系统","配送完成","订单 "+o.id+" 已送达，记得给搭子评价","s");
+}
+function rate(n){
+ const o=curOrder();if(!o||o.stage!==8)return;
+ DB.updateOrder(o.id,{stage:9,rating:n});render();
+ const m=DB.d.meta.metrics;m.orders++;m.totalT+=42;m.opened++;DB.save();render();
+ Notify.toast("评价已记录",n+" 星，拼单闭环完成","s");
+}
+DB.load();render();
+</script>
+</body>
+</html>

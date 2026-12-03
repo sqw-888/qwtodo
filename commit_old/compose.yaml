@@ -1,0 +1,19 @@
+# 可选：仅启动数据库，不影响本机已有的3306端口。
+services:
+  db:
+    image: mysql:8.0
+    env_file:
+      - ./配置/mysql.env
+    ports:
+      - "127.0.0.1:13306:3306"
+    volumes:
+      - campus_mysql:/var/lib/mysql
+      - ./数据库/School.sql:/docker-entrypoint-initdb.d/01-base.sql:ro
+      - ./后端/src/main/resources/db/group-order.sql:/docker-entrypoint-initdb.d/02-group.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+volumes:
+  campus_mysql:

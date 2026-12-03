@@ -1,0 +1,30 @@
+{
+  "snapshotDate": "2026-12-01",
+  "backend": {
+    "package": "passed",
+    "tests": {
+      "tests": 61,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "freshDatabaseStartup": "passed"
+  },
+  "user": {
+    "buildH5": "passed",
+    "typeCheckExitCode": 0,
+    "knownWarning": "Uni-helper plugin API version compatibility"
+  },
+  "admin": {
+    "build": "passed"
+  },
+  "smokeGroupsPassed": 4,
+  "databaseBootstrap": "passed",
+  "adminBootstrap": "passed",
+  "notRun": [
+    "Docker",
+    "macOS/Linux",
+    "rider build",
+    "all mobile device deep links"
+  ]
+}
